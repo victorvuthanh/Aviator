@@ -733,6 +733,7 @@ const KEY='avia-ru-vi-1';let S={dir:'rv',mode:'quiz',top:'all',snd:'t',p:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lv=(w,d)=>S.p[w.id+d]?.[0]||0,miss=w=>['rv','vr'].some(d=>S.p[w.id+d]?.[1]);
+const tot=w=>lv(w,'rv')+lv(w,'vr'),learnt=w=>tot(w)>1&&!miss(w),begun=w=>!learnt(w)&&(tot(w)>0||miss(w));
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let R,cur,done,T,hid,live;
 const SP=window.speechSynthesis;
@@ -749,7 +750,10 @@ const front=c=>c.d==='rv'?c.w.ru:c.w.vi,back=(w,d)=>d==='rv'?w.vi:w.ru,lang=d=>d
 function start(only){
   let pool=only||W.filter(w=>S.top==='all'||(S.top==='miss'?miss(w):w.s===+S.top)).map(w=>({w,d:S.dir==='mix'?(lv(w,'rv')===lv(w,'vr')?(Math.random()<.5?'rv':'vr'):lv(w,'rv')<lv(w,'vr')?'rv':'vr'):S.dir}));
   if(!only&&S.top==='miss')pool=pool.map(c=>S.dir==='mix'&&!S.p[c.w.id+c.d]?.[1]?{w:c.w,d:c.d==='rv'?'vr':'rv'}:c);
-  const q=shuf(pool).sort((a,b)=>Math.min(lv(a.w,a.d),2)-Math.min(lv(b.w,b.d),2)).slice(0,20);
+  // по всем темам 50 слов, по одной теме 20; до половины раунда начатые слова, остальное новые; выученные только когда больше нечего
+  const N=S.top==='all'?50:20;
+  const n=c=>S.dir==='mix'?tot(c.w):lv(c.w,c.d),sh=shuf(pool),old=sh.filter(c=>miss(c.w)||n(c)===1).sort((a,b)=>miss(b.w)-miss(a.w)),neu=sh.filter(c=>!miss(c.w)&&!n(c)),fin=sh.filter(c=>!miss(c.w)&&n(c)>1).sort((a,b)=>n(a)-n(b));
+  const q=[...old.slice(0,N/2),...neu,...old.slice(N/2),...fin].slice(0,N);
   R={q:shuf(q),n:q.length,ok:0,bad:[],fin:0};next()}
 function next(){
   clearTimeout(T);quiet();
@@ -782,14 +786,14 @@ function reveal(){
   if(done)return;done=true;explain();$('act').innerHTML='<div class="two"><button class="go no" id="n0">Не знал</button><button class="go yes" id="n1">Знал</button></div>';
   $('n0').onclick=()=>{mark(false);next()};$('n1').onclick=()=>{mark(true);next()};$('n1').scrollIntoView({block:'nearest'})}
 function stat(){
-  $('known').textContent='Выучено '+W.filter(w=>lv(w,'rv')>1&&lv(w,'vr')>1).length+' из '+W.length;
+  $('known').innerHTML='Выучено '+W.filter(learnt).length+' из '+W.length+'<br>В работе '+W.filter(begun).length;
   $('bar').firstChild.style.width=(R.n?R.fin/R.n*100:0)+'%';$('cnt').textContent=cur?(cur.again?'Повтор ошибки':'Слово '+Math.min(R.fin+(done?0:1),R.n)+' из '+R.n):''}
 function finish(){
   $('hear').hidden=true;
   $('sec').textContent='';$('cnt').textContent='';$('ask').textContent='';
   if(!R.n){$('word').textContent='Ошибок нет';$('end').innerHTML='<p>Здесь появятся слова, в которых вы ошиблись. Выберите пока другую тему.</p><button class="go" id="all">Учить все темы</button>';$('all').onclick=()=>{S.top='all';save();ui();start()};return}
   $('word').textContent=R.ok+' из '+R.n;$('ask').textContent='верно с первого раза';
-  $('end').innerHTML=(R.bad.length?'<h2>Повторите эти слова</h2><ul>'+R.bad.map(c=>`<li><b>${esc(c.w.ru)}</b> = <span lang="vi">${esc(c.w.vi)}</span></li>`).join('')+'</ul><button class="go" id="rb">Повторить ошибки</button>':'<h2>Раунд без ошибок</h2>')+'<button class="go" id="rn">Новый раунд</button>';
+  $('end').innerHTML=(R.bad.length?'<h2>Повторите эти слова</h2><ul>'+R.bad.map(c=>`<li><b>${esc(c.w.ru)}</b> = <span lang="vi">${esc(c.w.vi)}</span></li>`).join('')+'</ul><button class="go" id="rb">Повторить ошибки</button>':'<h2>Раунд без ошибок</h2>')+'<p>Слово считается выученным после двух верных ответов. Начатые слова вернутся в следующих раундах.</p><button class="go" id="rn">Новый раунд</button>';
   const b=R.bad;if(b.length)$('rb').onclick=()=>start(b.map(c=>({...c})));$('rn').onclick=()=>start()}
 function ui(){
   for(const g of ['dir','mode','snd'])for(const b of $(g).children)b.setAttribute('aria-pressed',S[g]===b.dataset.v);
