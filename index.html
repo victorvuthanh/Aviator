@@ -39,7 +39,7 @@ h1{font-size:20px;line-height:1.1;margin:0}#known{font-size:14px;text-align:righ
 .opt small{display:block;font:14px/1.35 Roboto,sans-serif;margin-top:3px}
 .opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
 #exp{background:var(--card);color:var(--ink);border-radius:8px;padding:14px;margin-top:10px}
-#exp p{margin:0}#exp .pair{font-weight:700;font-size:18px;line-height:1.3;margin-bottom:6px}#exp .src{color:var(--mut);font-size:14px;margin-top:8px}
+#exp p{margin:0}#exp .pair{font-weight:700;font-size:18px;line-height:1.3;margin-bottom:6px}#exp .src{color:var(--mut);font-size:14px;margin-top:8px}.ab{margin-top:6px;font-size:.94em}
 .go{background:var(--mark);color:#14202b;font-weight:700;font-size:18px;width:100%;min-height:52px;margin-top:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .no{background:var(--bad);color:#fff}.yes{background:var(--ok);color:#fff}
@@ -673,7 +673,7 @@ const RAW=`#Конструкция
 преобразователь|bộ biến đổi|1|Меняет вид тока или напряжение. Часто делает переменный ток из постоянного при отказе генераторов.
 контактор|công tắc tơ|1|Мощное реле, которое подключает к сети генератор или крупный потребитель.
 #Наземная погрузочная техника
-средство пакетирования (ULD)|thùng mâm hàng (ULD)|1|Общее название контейнеров и поддонов. Контейнер - «thùng», поддон - «mâm». Полная форма: thiết bị chất xếp thùng mâm.
+средство пакетирования (ULD)|thùng mâm hàng (ULD)|1|Контейнер («thùng») или поддон с сеткой («mâm»). Груз собирают на нём заранее, потом закатывают в самолёт целиком и крепят замками к полу. Так загрузка идёт быстрее. Полная форма: thiết bị chất xếp thùng mâm.
 грузовая тележка (dolly)|xe dolly|0|Прицеп с роликами, на котором возят контейнеры и поддоны к самолёту.
 хайлоудер|xe nâng hàng|1|Машина с платформой, поднимает груз до уровня пола грузовой кабины.
 ленточный транспортёр|xe băng chuyền|1|Подаёт в отсек багаж и мелкие грузы. Работает, только когда стоит точно на месте.
@@ -732,7 +732,7 @@ const RAW=`#Конструкция
 ближний маркер|đài gần|1|Маркерный маяк рядом с порогом полосы. На заходе самолёт пролетает его последним.
 пролёт маркера|bay qua đài mốc|1|Момент, когда самолёт проходит над маркерным маяком: звучит сигнал и срабатывает индикация.
 азимут|phương vị|1|Угол между направлением на север и направлением на объект, отсчёт по часовой стрелке.
-курсовой угол радиостанции (КУР)|góc hướng đến đài|1|Угол между продольной осью самолёта и направлением на радиостанцию. Его показывает радиокомпас.
+курсовой угол радиостанции (КУР)|góc hướng đến đài|1|Угол от носа самолёта до направления на радиостанцию, по часовой стрелке. 0° - станция прямо впереди, 90° - справа, 180° - сзади, 270° - слева. Его показывает радиокомпас.
 #Связь и бортовой контроль
 внутренняя связь|thông thoại nội bộ|1|Разговор внутри экипажа, а на стоянке и с техником на земле.
 внешняя связь|liên lạc ngoài|1|Радиосвязь с землёй и другими самолётами.
@@ -765,7 +765,7 @@ const RAW=`#Конструкция
 отражённый сигнал|tín hiệu phản xạ|1|Сигнал, вернувшийся от земли или другой цели. По задержке считают расстояние.
 погрешность измерения|sai số đo|1|Насколько показание прибора может отличаться от действительного значения.
 магнитный курс (МК)|hướng từ của máy bay|1|Угол между направлением на магнитный север и продольной осью самолёта.
-магнитный пеленг радиостанции (МПР)|hướng từ của đài|1|Угол между направлением на магнитный север и направлением на радиостанцию. Равен сумме МК и КУР.
+магнитный пеленг радиостанции (МПР)|hướng từ của đài|1|Угол от магнитного севера до направления на радиостанцию. Равен сумме магнитного курса (МК) и курсового угла радиостанции (КУР). КУР отсчитывают от носа самолёта. Пример: МК 30° + КУР 60° = МПР 90°. Если вышло больше 360°, вычитают 360°.
 рамочная антенна|ăng-ten khung|1|Антенна радиокомпаса, чувствительная к направлению. По ней определяют, где радиостанция.
 ненаправленная антенна|ăng-ten vô hướng|1|Одинаково принимает сигнал со всех сторон.
 радиодевиация|sai lệch vô tuyến|1|Ошибка радиокомпаса: корпус самолёта искажает приходящую радиоволну.
@@ -869,7 +869,8 @@ function say(cb){
   const vs=SP.getVoices(),v=vs.find(v=>v.lang.toLowerCase().startsWith(l));if(vs.length&&!v)return fail();
   const u=new SpeechSynthesisUtterance(front(cur).replace(/\(.*?\)/g,'').replace(/ \/ /g,', '));u.lang=l==='ru'?'ru-RU':'vi-VN';if(v)u.voice=v;
   u.onend=()=>{if(live===id){note('');cb()}};u.onerror=fail;try{SP.speak(u)}catch(e){fail()}}
-const front=c=>c.d==='rv'?c.w.ru:c.w.vi,back=(w,d)=>d==='rv'?w.vi:w.ru,lang=d=>d==='rv'?'vi':'ru';
+// латинское сокращение в скобках выдаёт ответ: в вопросе и вариантах его прячем, после ответа оно видно в объяснении
+const bare=t=>t.replace(/\s*\([A-Za-z][A-Za-z -]*\)/g,''),front=c=>bare(c.d==='rv'?c.w.ru:c.w.vi),back=(w,d)=>bare(d==='rv'?w.vi:w.ru),lang=d=>d==='rv'?'vi':'ru';
 function start(only){
   let pool=only||W.filter(w=>S.top==='all'?!easy(w):(S.top==='miss'?miss(w):w.s===+S.top)).map(w=>({w,d:S.dir==='mix'?(lv(w,'rv')===lv(w,'vr')?(Math.random()<.5?'rv':'vr'):lv(w,'rv')<lv(w,'vr')?'rv':'vr'):S.dir}));
   if(!only&&S.top==='miss')pool=pool.map(c=>S.dir==='mix'&&!S.p[c.w.id+c.d]?.[1]?{w:c.w,d:c.d==='rv'?'vr':'rv'}:c);
@@ -894,7 +895,10 @@ function next(){
   const o=[cur.w];
   for(const w of [...shuf(W.filter(w=>w.ok==='2'&&cur.w.ok==='2'&&w.ru.split(' ')[0]===cur.w.ru.split(' ')[0])),...shuf(W.filter(w=>w.s===cur.w.s)),...shuf(W)]){if(o.length>3)break;if(!o.includes(w)&&w.ru!==cur.w.ru&&w.vi!==cur.w.vi)o.push(w)}
   $('opts').innerHTML=shuf(o).map(w=>`<button class="opt" lang="${lang(cur.d)}" data-i="${w.id}">${esc(back(w,cur.d))}</button>`).join('')}
-function explain(){const w=cur.w;clearTimeout(T);quiet();hide(false);$('exp').hidden=false;$('exp').innerHTML=`<p class="pair">${esc(w.ru)} = <span lang="vi">${esc(w.vi)}</span></p><p>${esc(w.ex)}</p>${SRC[w.ok]?`<p class="src">${SRC[w.ok]}</p>`:''}`}
+// расшифровка сокращений: показывается под объяснением, если полного названия нет рядом
+const AB={"ABS": "Anti-lock Braking System, антиблокировочная система тормозов", "РУД": "рычаг управления двигателем", "APU": "Auxiliary Power Unit, вспомогательная силовая установка", "ВСУ": "вспомогательная силовая установка", "ТВД": "турбовинтовой двигатель", "АРК": "автоматический радиокомпас", "ILS": "Instrument Landing System, курсо-глиссадная система посадки", "GP": "Glide Path, глиссада", "NDB": "Non-Directional Beacon, ненаправленный радиомаяк", "QFE": "код радиообмена: давление на уровне аэродрома", "САХ": "средняя аэродинамическая хорда", "ВПП": "взлётно-посадочная полоса", "MAYDAY": "от французского m’aidez, «помогите мне»", "ВВС": "Военно-воздушные силы", "БРЭО": "бортовое радиоэлектронное оборудование", "МФИ": "многофункциональный индикатор", "MFD": "Multi-Function Display, многофункциональный индикатор", "ИЛС": "индикатор на лобовом стекле", "HUD": "Head-Up Display, индикатор на лобовом стекле", "БЦВМ": "бортовая цифровая вычислительная машина", "FMS": "Flight Management System, система управления полётом", "ЭДСУ": "электродистанционная система управления", "ИНС": "инерциальная навигационная система", "GPS": "Global Positioning System, американская спутниковая навигация", "ГЛОНАСС": "Глобальная навигационная спутниковая система, российская", "VOR": "VHF Omnidirectional Range, всенаправленный УКВ-радиомаяк", "DME": "Distance Measuring Equipment, дальномерное оборудование", "ПВД": "приёмник воздушного давления", "СПУ": "самолётное переговорное устройство", "IFF": "Identification Friend or Foe, опознавание «свой - чужой»", "TCAS": "Traffic Collision Avoidance System, система предупреждения столкновений", "GPWS": "Ground Proximity Warning System, предупреждение о близости земли", "АЗС": "автомат защиты сети", "NDT": "Non-Destructive Testing, неразрушающий контроль", "FOD": "Foreign Object Debris, посторонние предметы", "РЛЭ": "руководство по лётной эксплуатации", "VNE": "Velocity Never Exceed, непревышаемая скорость", "АНЗ": "аэронавигационный запас топлива", "СМУ": "сложные метеорологические условия", "ПМУ": "простые метеорологические условия", "IFR": "Instrument Flight Rules, правила полёта по приборам", "VFR": "Visual Flight Rules, правила визуального полёта", "ELT": "Emergency Locator Transmitter, аварийный радиомаяк", "SAR": "Search and Rescue, поиск и спасание", "TAF": "Terminal Aerodrome Forecast, прогноз по аэродрому", "OEW": "Operating Empty Weight, масса пустого снаряжённого самолёта", "ZFW": "Zero Fuel Weight, масса без топлива", "СЗВ": "сводная загрузочная ведомость", "LDM": "Load Message, телеграмма о загрузке", "LMC": "Last Minute Change, изменение в последнюю минуту", "СОП": "служба организации перевозок", "ULD": "Unit Load Device, средство пакетирования", "TRU": "Transformer Rectifier Unit, трансформаторно-выпрямительный блок", "КУР": "курсовой угол радиостанции", "МК": "магнитный курс", "МПР": "магнитный пеленг радиостанции", "УКВ": "ультракороткие волны", "ЦСО": "центральный сигнальный огонь", "РСБН": "радиотехническая система ближней навигации", "RSBN": "РСБН латинскими буквами", "АФС": "антенно-фидерная система", "КОСПАС": "космическая система поиска аварийных судов", "САРСАТ": "SARSAT, Search and Rescue Satellite-Aided Tracking, спутниковый поиск и спасание", "ЭЛТ": "электронно-лучевая трубка", "КСУ": "комплексная система управления"};
+function abbr(w){const t=w.ru+' '+w.vi+' '+w.ex,l=(w.ru+' '+w.ex).toLowerCase();return [...new Set(t.split(/[^A-Za-zА-Яа-яЁё]+/))].filter(a=>Object.hasOwn(AB,a)&&!l.includes(AB[a].toLowerCase())).map(a=>a+': '+AB[a]+'.')}
+function explain(){const w=cur.w;clearTimeout(T);quiet();hide(false);$('exp').hidden=false;$('exp').innerHTML=`<p class="pair">${esc(w.ru)} = <span lang="vi">${esc(w.vi)}</span></p><p>${esc(w.ex)}</p>${abbr(w).map(a=>`<p class="ab">${esc(a)}</p>`).join('')}${SRC[w.ok]?`<p class="src">${SRC[w.ok]}</p>`:''}`}
 function mark(ok){
   const k=cur.w.id+cur.d,o=S.p[k]||[0,0];S.p[k]=ok?[o[0]+1,o[0]+1>=2?0:o[1]]:[0,1];save();
   if(!cur.again){R.fin++;if(ok)R.ok++}
@@ -923,7 +927,7 @@ function ui(){
   $('tops').innerHTML=[['all','Все темы'],['miss','Только ошибки'],...secs.map((s,i)=>[''+i,s])].map(([v,t])=>`<button data-v="${v}" aria-pressed="${S.top===v}">${esc(t)}</button>`).join('')}
 const plain=s=>s.toLowerCase().replace(/đ/g,'d').replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function list(){const f=plain($('find').value.trim());const r=W.filter(w=>!f||plain(w.ru+' '+w.vi).includes(f));
-  $('list').innerHTML=r.map(w=>`<div><dt>${esc(w.ru)}</dt><dd lang="vi">${esc(w.vi)}${w.ok==='0'||w.ok==='3'?' <span lang="ru">(уточнить)</span>':''}</dd><dd>${esc(w.ex)}</dd></div>`).join('')||'<div>Ничего не найдено. Попробуйте часть слова.</div>'}
+  $('list').innerHTML=r.map(w=>`<div><dt>${esc(w.ru)}</dt><dd lang="vi">${esc(w.vi)}${w.ok==='0'||w.ok==='3'?' <span lang="ru">(уточнить)</span>':''}</dd><dd>${esc([w.ex,...abbr(w)].join(' '))}</dd></div>`).join('')||'<div>Ничего не найдено. Попробуйте часть слова.</div>'}
 for(const g of ['dir','mode','snd','tops'])$(g).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[g==='tops'?'top':g]=b.dataset.v;save();ui();start();if(g!=='dir')scrollTo({top:0,behavior:'smooth'})};
 $('hear').onclick=()=>{try{SP.cancel()}catch(e){}say(()=>{})};
 $('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)pick(b)};
